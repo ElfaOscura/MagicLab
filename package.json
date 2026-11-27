@@ -1,0 +1,20 @@
+{
+  "name": "magiclab",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "MagicLab: página de inicio / nueva pestaña kawaii mágica (notas, alertas, calendario y marcadores). Sitio estático, datos en localStorage.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "icons": "node tools/build-icons.mjs node_modules/lucide-static/icons",
+    "assets": "node tools/gen-assets.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  }
+}

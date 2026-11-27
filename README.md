@@ -1,37 +1,34 @@
-# MagicLab · Nueva pestaña kawaii (Manifest V3)
+# MagicLab · Página de inicio / nueva pestaña kawaii
 
-Extensión de Chrome sin build: la carpeta ES la extensión.
+Página web estática (sin servidor): notas, campanas de aviso, calendario y un almacén de enlaces ("objetos mágicos").
+Todos los datos viven en el `localStorage` del navegador, en el **mismo origen (URL)** desde el que abras la página.
 
-## Compilar y cargar
+## Desarrollo y build
 ```
 npm install
-npm run build        # genera dist/
+npm run dev        # servidor local con recarga
+npm run build      # genera dist/
+npm run preview    # prueba el build
 ```
-1. `chrome://extensions` → **Modo desarrollador** → **Cargar descomprimida** → elige la carpeta **dist/** (no la raíz).
-2. Abre https://elfaoscura.github.io/Chincheta/ una vez → abre una pestaña nueva.
-3. Tras cada cambio: `npm run build` y pulsa el botón de recargar de la extensión.
+`dist/` se puede subir tal cual a GitHub Pages, Netlify, etc. (rutas relativas, funciona en subcarpetas).
+
+## Usarla como inicio / nueva pestaña
+Pulsa **Fijar como inicio** en la propia página: copia la URL y explica los pasos por navegador.
+- Firefox / Edge / Chrome (al iniciar): ajustes → página de inicio → pega la URL.
+- Chrome en *nueva pestaña*: no permite una URL propia sin extensión (p. ej. «Custom New Tab URL»).
+- Importante: los datos están ligados a la URL. Si cambias de dominio o de carpeta, empezarás con datos vacíos
+  (usa **Gestionar → Importar / Respaldo** para exportar/restaurar un `.json`).
 
 ## Estructura
 ```
-src/js/   módulos ES (main.js es el punto de entrada)   → se empaqueta en dist/assets/
-src/css/  theme.css y app.css (se importan desde main.js)
-public/   manifest.json, background.js, content-chincheta.js, shared/ops.js, icons/, img/  → se copian a dist/
 index.html
+src/js/    módulos ES (main.js = punto de entrada; ops.js = lógica de datos; store.js = estado + localStorage)
+src/css/   theme.css y app.css
+public/img fondos e icono (se copian tal cual)
+tools/     generadores de iconos (build-icons.mjs, requiere `npm i --no-save lucide-static`) y fondos (gen-assets.mjs)
 ```
-## Cómo sincroniza
-Usa la **API oficial de Chincheta** (`public/chincheta-api.js`, copia de `js/api/chincheta-api.js` del repo; se carga como content script junto a `content-chincheta.js`).
-- **Chincheta → MagicLab:** `ChinchetaAPI.getAll()` cada 2 s y en focus/visibilidad; el service worker guarda la instantánea.
-- **MagicLab → Chincheta:** lo que crees/edites se encola (`pendingOps`) y el content script lo aplica con `addNote/addTasks/addAlert/addEvent/updateItem/removeItem/setTaskDone…` y recarga Chincheta. Si Chincheta está a la vista, muestra "Aplicar y recargar".
-- Cada operación se aplica una sola vez (registro `magiclab:ledger` en el almacenamiento de Chincheta) y las ids que da la API se enlazan con las del panel.
-- Única excepción: la **nota fijada** (`settings.dockId`) se lee/escribe directamente porque la API aún no la expone.
-- Los enlaces nuevos viven en una nota de enlaces llamada "✨ Almacén mágico". Icono, rareza y descripción de cada objeto se guardan solo en la extensión (`magicMeta`).
-- Si actualizas `chincheta-api.js`, cópialo de nuevo a `public/`.
 
-## Fuentes
-`index.html` carga Fredoka, Mystery Quest y Nunito desde Google Fonts (permitido en la CSP). Sin red usa fuentes de reserva.
-Para alojarlas en local: descarga los .woff2 a `public/fonts/`, añade `@font-face` en `src/css/theme.css` (url("/fonts/x.woff2")) y quita el `<link>` y los dominios de Google en la CSP del manifest.
-
-## Otros
-- Iconos Lucide (ISC): `src/js/vendor/lucide-icons.js`, generado con `tools/build-icons.mjs`.
-- Chincheta en otra URL (fork/localhost): cambia `matches` en `public/manifest.json` y `CHINCHETA_ORIGIN` en `public/background.js`.
-"# MagicLab" 
+## Notas
+- Los favicons de los objetos se piden a `https://www.google.com/s2/favicons` (si falla, se usa un icono Lucide).
+- Fuentes: Google Fonts (Fredoka, Mystery Quest, Nunito) con fuentes de reserva si no hay red.
+- Iconos Lucide (ISC): `src/js/vendor/lucide-icons.js`.
